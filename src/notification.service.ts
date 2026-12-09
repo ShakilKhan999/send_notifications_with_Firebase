@@ -3,13 +3,12 @@ import {
   Logger,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import * as admin from 'firebase-admin';
 import { FirebaseService } from './firebase.service';
 import { DatabaseService } from './database.service';
 import { SendNotificationDto, CreateReminderDto } from './notification.dto';
-
-const REMINDER_INTERVAL_SQL = "INTERVAL '24 hours'";
 
 interface ReminderRow {
   id: number;
@@ -30,6 +29,7 @@ export class NotificationService {
   constructor(
     private readonly firebaseService: FirebaseService,
     private readonly databaseService: DatabaseService,
+    private readonly configService: ConfigService,
   ) {}
 
   async sendPushNotification(payload: SendNotificationDto) {
@@ -110,7 +110,7 @@ export class NotificationService {
     }
   }
 
-  @Cron(CronExpression.EVERY_5_MINUTES)
+  @Cron(CronExpression.EVERY_MINUTE)
   async handleScheduledCron() {
     this.cronHitCount++;
     await this.processDueReminders();
@@ -205,9 +205,17 @@ export class NotificationService {
           );
         }
 
+        const rawMinutes = Number(
+          this.configService.get<string>('REMINDER_INTERVAL_MINUTES') ?? '1440',
+        );
+        const intervalMinutes =
+          Number.isFinite(rawMinutes) && rawMinutes > 0
+            ? Math.floor(rawMinutes)
+            : 1440;
+
         await this.databaseService.query(
-          `UPDATE reminders SET time = (NOW() AT TIME ZONE 'UTC') + ${REMINDER_INTERVAL_SQL} WHERE id = $1`,
-          [id],
+          `UPDATE reminders SET time = (NOW() AT TIME ZONE 'UTC') + ($1 * INTERVAL '1 minute') WHERE id = $2`,
+          [intervalMinutes, id],
         );
       }
     } catch (error) {
