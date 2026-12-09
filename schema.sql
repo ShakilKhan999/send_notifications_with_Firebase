@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS reminders (
+  id SERIAL PRIMARY KEY,
+  "userId" VARCHAR(255) NOT NULL,
+  "appId" VARCHAR(255) NOT NULL,
+  "appTitle" VARCHAR(255) NOT NULL,
+  token VARCHAR(500) NOT NULL,
+  "time" TIMESTAMP NOT NULL,
+  "endDate" TIMESTAMP,
+  UNIQUE ("userId", "appId")
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  type VARCHAR(50) NOT NULL,
+  "isRead" BOOLEAN DEFAULT FALSE,
+  "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  "userId" VARCHAR(255),
+  data JSONB
+);

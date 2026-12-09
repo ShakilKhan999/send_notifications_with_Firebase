@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+
+# IDE
+.idea/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Vercel
+.vercel
+temp_auto_push.bat
+temp_interactive_push.bat
+branch_structure.json
+config.bat
