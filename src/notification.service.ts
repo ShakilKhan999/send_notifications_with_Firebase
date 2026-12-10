@@ -213,10 +213,17 @@ export class NotificationService {
             ? Math.floor(rawMinutes)
             : 1440;
 
-        await this.databaseService.query(
-          `UPDATE reminders SET time = (NOW() AT TIME ZONE 'UTC') + ($1 * INTERVAL '1 minute') WHERE id = $2`,
-          [intervalMinutes, id],
-        );
+        if (intervalMinutes >= 1440) {
+          await this.databaseService.query(
+            `UPDATE reminders SET time = ((NOW() AT TIME ZONE 'UTC')::date + INTERVAL '1 day' + ("time"::time)) WHERE id = $1`,
+            [id],
+          );
+        } else {
+          await this.databaseService.query(
+            `UPDATE reminders SET time = (NOW() AT TIME ZONE 'UTC') + ($1 * INTERVAL '1 minute') WHERE id = $2`,
+            [intervalMinutes, id],
+          );
+        }
       }
     } catch (error) {
       this.logger.error('Error in cron job', error as Error);
